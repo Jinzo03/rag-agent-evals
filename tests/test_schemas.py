@@ -1,4 +1,8 @@
-from eval_harness.adapters import StubAdapter, SystemAdapter
+import httpx
+import pytest
+
+from eval_harness.adapters import FastAPIAdapter, StubAdapter, SystemAdapter
+from eval_harness.datasets import load_dataset
 from eval_harness.schemas import AgentSpan, EvalCase, EvalTrace, RetrievedChunk
 
 
@@ -45,3 +49,84 @@ def test_trace_orders_chunks_and_spans_regardless_of_insertion_order() -> None:
     # Round-trip JSON check (critical for baseline snapshots in CI)
     restored = EvalTrace.model_validate_json(trace.model_dump_json())
     assert restored == trace
+
+
+def test_load_dataset_and_filter_slices() -> None:
+    all_cases = load_dataset("datasets/starter_golden.jsonl")
+    assert len(all_cases) == 5
+
+    smoke_cases = load_dataset("datasets/starter_golden.jsonl", tags=["smoke"])
+    assert [c.case_id for c in smoke_cases] == ["rag-001", "rag-003", "agent-001"]
+
+    agent_only = load_dataset("datasets/starter_golden.jsonl", system_type="agent")
+    assert [c.case_id for c in agent_only] == ["agent-001"]
+
+
+def test_load_dataset_rejects_duplicate_ids(tmp_path) -> None:
+    bad_file = tmp_path / "dup.jsonl"
+    row = '{"case_id": "dup-1", "query": "hi", "system_type": "rag"}\n'
+    bad_file.write_text(row + row, encoding="utf-8")
+
+    with pytest.raises(ValueError, match="Duplicate case_id"):
+        load_dataset(bad_file)
+
+
+def test_fastapi_adapter_parses_trace_payload() -> None:
+    def mock_handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/eval/run"
+        return httpx.Response(
+            200,
+            json={
+                "final_answer": "Refunds are allowed within 30 days.",
+                "retrieved_chunks": [
+                    {"chunk_id": "policy-returns#c1", "text": "30 day policy", "rank": 1}
+                ],
+                "spans": [
+                    {
+                        "step_index": 0,
+                        "span_type": "tool_call",
+                        "agent_name": "rag_agent",
+                        "target_name": "search_docs",
+                        "arguments": {"q": "refund window"},
+                    }
+                ],
+                "usage": {
+                    "prompt_tokens": 200,
+                    "completion_tokens": 30,
+                    "estimated_cost_usd": 0.001,
+                },
+            },
+        )
+
+    adapter = FastAPIAdapter(
+        name="my-rag-api",
+        base_url="http://testserver",
+        transport=httpx.MockTransport(mock_handler),
+    )
+    case = EvalCase(case_id="rag-001", query="Refund window?", system_type="rag")
+    trace = adapter.run(case)
+    adapter.close()
+
+    assert trace.error is None
+    assert trace.retrieved_chunk_ids == ["policy-returns#c1"]
+    assert trace.tool_sequence == ["search_docs"]
+    assert trace.usage.total_tokens == 230
+    assert trace.total_latency_ms > 0
+
+
+def test_fastapi_adapter_captures_http_error_without_crashing() -> None:
+    def failing_handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(500, text="Internal Server Error")
+
+    adapter = FastAPIAdapter(
+        name="broken-api",
+        base_url="http://testserver",
+        transport=httpx.MockTransport(failing_handler),
+    )
+    case = EvalCase(case_id="rag-001", query="Refund window?", system_type="rag")
+    trace = adapter.run(case)
+    adapter.close()
+
+    assert trace.error is not None
+    assert "HTTPStatusError" in trace.error
+    assert trace.final_answer == ""
