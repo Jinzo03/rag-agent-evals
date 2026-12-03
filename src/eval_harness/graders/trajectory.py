@@ -75,7 +75,11 @@ def grade_trajectory(
                 plane="trajectory",
                 score=1.0 if in_order else 0.0,
                 passed=in_order,
-                reason=None if in_order else f"Expected order {case.expected_tools}, got {actual_tools}",
+                reason=(
+                    None
+                    if in_order
+                    else f"Expected order {case.expected_tools}, got {actual_tools}"
+                ),
             )
         )
 
