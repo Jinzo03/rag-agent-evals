@@ -29,7 +29,6 @@ class CalibrationExample(BaseModel):
 
 class CalibrationReport(BaseModel):
     """Agreement statistics between human ground truth and LLM judge verdicts."""
-
     total: int
     tp: int
     tn: int

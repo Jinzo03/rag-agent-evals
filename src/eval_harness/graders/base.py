@@ -4,7 +4,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-ScoringPlane = Literal["retrieval", "trajectory", "generation", "ops"]
+ScoringPlane = Literal["retrieval", "trajectory", "generation", "ops","operational"]
 
 
 class MetricResult(BaseModel):
