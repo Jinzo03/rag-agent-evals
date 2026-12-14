@@ -18,6 +18,7 @@ from eval_harness.llm_config import (
     GEMINI_OPENAI_BASE_URL,
     configured_fallback_models,
     configured_judge_model,
+    configured_timeout_s,
     parse_model_list,
 )
 from eval_harness.regression import (
@@ -68,6 +69,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
             model=args.judge_model,
             fallback_models=parse_model_list(args.judge_fallback_models),
             base_url=args.judge_base_url,
+            timeout_s=args.judge_timeout_s,
         )
 
     try:
@@ -120,6 +122,7 @@ def _cmd_calibrate(args: argparse.Namespace) -> int:
         model=args.judge_model,
         fallback_models=parse_model_list(args.judge_fallback_models),
         base_url=args.judge_base_url,
+        timeout_s=args.judge_timeout_s,
     )
     try:
         report = run_judge_calibration(examples, client)
@@ -174,6 +177,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--judge-base-url",
         default=os.environ.get("EVAL_JUDGE_BASE_URL", GEMINI_OPENAI_BASE_URL),
     )
+    run_p.add_argument(
+        "--judge-timeout-s",
+        type=float,
+        default=configured_timeout_s(),
+        help="Timeout per judge request in seconds (default: 180; EVAL_JUDGE_TIMEOUT_S).",
+    )
     run_p.add_argument("--max-latency-ms", type=float, default=5000.0)
     run_p.add_argument("--max-cost-usd", type=float, default=0.05)
     run_p.add_argument("--workers", type=int, default=4)
@@ -201,6 +210,12 @@ def build_parser() -> argparse.ArgumentParser:
     cal_p.add_argument(
         "--judge-base-url",
         default=os.environ.get("EVAL_JUDGE_BASE_URL", GEMINI_OPENAI_BASE_URL),
+    )
+    cal_p.add_argument(
+        "--judge-timeout-s",
+        type=float,
+        default=configured_timeout_s(),
+        help="Timeout per judge request in seconds (default: 180; EVAL_JUDGE_TIMEOUT_S).",
     )
     cal_p.add_argument("--min-kappa", type=float, default=0.80)
     cal_p.set_defaults(func=_cmd_calibrate)

@@ -24,6 +24,7 @@ Configure with environment variables or the matching CLI options:
 | `EVAL_JUDGE_MODEL` | `gemini-4-hydrogen` | Primary judge model |
 | `EVAL_JUDGE_FALLBACK_MODELS` | The four models above | Comma-separated fallback models; set empty to disable |
 | `EVAL_JUDGE_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai` | Gemini OpenAI-compatible endpoint |
+| `EVAL_JUDGE_TIMEOUT_S` | `180` | Per-request timeout in seconds |
 
 Example:
 
@@ -33,5 +34,5 @@ uv run eval-harness run --dataset datasets/starter_golden.jsonl --target-url htt
 ```
 
 You can override the model settings with `--judge-model`,
-`--judge-fallback-models`, and `--judge-base-url`. The `calibrate` command uses
-the same Gemini defaults.
+`--judge-fallback-models`, `--judge-base-url`, and `--judge-timeout-s`. The
+`calibrate` command uses the same Gemini defaults.

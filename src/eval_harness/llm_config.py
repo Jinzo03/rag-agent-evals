@@ -23,6 +23,10 @@ def configured_fallback_models() -> str:
     return ",".join(DEFAULT_JUDGE_FALLBACK_MODELS)
 
 
+def configured_timeout_s() -> float:
+    return float(os.environ.get("EVAL_JUDGE_TIMEOUT_S", "180"))
+
+
 def parse_model_list(value: str) -> list[str]:
     """Parse a comma-separated model list, ignoring blanks and duplicates."""
     return list(dict.fromkeys(model.strip() for model in value.split(",") if model.strip()))
