@@ -77,6 +77,13 @@ class EvalTrace(BaseModel):
         ordered = sorted(self.spans, key=lambda s: s.step_index)
         return [s.target_name for s in ordered if s.span_type == "handoff"]
 
+    @property
+    def latency_ms(self) -> float:
+        return self.total_latency_ms
+
+    @property
+    def cost_usd(self) -> float:
+        return self.usage.estimated_cost_usd
 
 class EvalCase(BaseModel):
     """A single versioned benchmark case stored in datasets/*.jsonl."""

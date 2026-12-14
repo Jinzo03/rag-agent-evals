@@ -127,3 +127,5 @@ class FastAPIAdapter:
 
     def close(self) -> None:
         self._client.close()
+# At the bottom of src/eval_harness/adapters.py:
+default_stub = StubAdapter()
