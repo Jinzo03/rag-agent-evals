@@ -9,6 +9,9 @@ dependencies = [
     "pydantic>=2.10.0",
 ]
 
+[project.scripts]
+eval-harness = "eval_harness.cli:main"
+
 [dependency-groups]
 dev = [
     "pytest>=8.0.0",

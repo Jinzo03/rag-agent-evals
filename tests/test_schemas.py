@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import httpx
 import pytest
 
@@ -52,13 +54,14 @@ def test_trace_orders_chunks_and_spans_regardless_of_insertion_order() -> None:
 
 
 def test_load_dataset_and_filter_slices() -> None:
-    all_cases = load_dataset("datasets/starter_golden.jsonl")
+    dataset = Path(__file__).resolve().parents[1] / "datasets" / "starter_golden.jsonl"
+    all_cases = load_dataset(dataset)
     assert len(all_cases) == 5
 
-    smoke_cases = load_dataset("datasets/starter_golden.jsonl", tags=["smoke"])
+    smoke_cases = load_dataset(dataset, tags=["smoke"])
     assert [c.case_id for c in smoke_cases] == ["rag-001", "rag-003", "agent-001"]
 
-    agent_only = load_dataset("datasets/starter_golden.jsonl", system_type="agent")
+    agent_only = load_dataset(dataset, system_type="agent")
     assert [c.case_id for c in agent_only] == ["agent-001"]
 
 

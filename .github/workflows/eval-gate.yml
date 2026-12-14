@@ -1,0 +1,101 @@
+name: AI Evaluation Gate
+
+on:
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 2 * * *" # Nightly at 02:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pr-unit-and-smoke-gate:
+    name: Tier 1 - Lint, Unit Tests & PR Smoke Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Sync dependencies
+        run: uv sync --frozen
+
+      - name: Lint and run deterministic test suite
+        run: |
+          uv run ruff check .
+          uv run pytest -v
+
+      - name: Run smoke evaluation and baseline diff (when configured)
+        if: vars.EVAL_TARGET_MODULE != '' && hashFiles('baselines/smoke.json') != ''
+        env:
+          EVAL_JUDGE_API_KEY: ${{ secrets.EVAL_JUDGE_API_KEY }}
+          EVAL_JUDGE_BASE_URL: ${{ vars.EVAL_JUDGE_BASE_URL || 'https://api.openai.com/v1' }}
+        run: |
+          uv run eval-harness run \
+            --dataset datasets/starter_golden.jsonl \
+            --tag smoke \
+            --target-module "${{ vars.EVAL_TARGET_MODULE }}" \
+            --out reports/smoke_candidate.json \
+            ${{ vars.EVAL_SMOKE_JUDGE_MODEL != '' && format('--judge-model {0}', vars.EVAL_SMOKE_JUDGE_MODEL) || '' }}
+          uv run eval-harness diff \
+            --baseline baselines/smoke.json \
+            --candidate reports/smoke_candidate.json \
+            --summary-out "$GITHUB_STEP_SUMMARY"
+
+  nightly-full-eval:
+    name: Tier 2 - Judge Calibration & Full Nightly Eval
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Sync dependencies
+        run: uv sync --frozen
+
+      - name: Verify LLM judge calibration (Cohen's kappa >= 0.80)
+        if: secrets.EVAL_JUDGE_API_KEY != '' && vars.EVAL_JUDGE_MODEL != ''
+        env:
+          EVAL_JUDGE_API_KEY: ${{ secrets.EVAL_JUDGE_API_KEY }}
+          EVAL_JUDGE_BASE_URL: ${{ vars.EVAL_JUDGE_BASE_URL || 'https://api.openai.com/v1' }}
+        run: |
+          uv run eval-harness calibrate \
+            --dataset datasets/judge_calibration.jsonl \
+            --judge-model "${{ vars.EVAL_JUDGE_MODEL }}" \
+            --min-kappa 0.80
+
+      - name: Run full golden evaluation
+        if: vars.EVAL_TARGET_MODULE != ''
+        env:
+          EVAL_JUDGE_API_KEY: ${{ secrets.EVAL_JUDGE_API_KEY }}
+          EVAL_JUDGE_BASE_URL: ${{ vars.EVAL_JUDGE_BASE_URL || 'https://api.openai.com/v1' }}
+        run: |
+          uv run eval-harness run \
+            --dataset datasets/starter_golden.jsonl \
+            --target-module "${{ vars.EVAL_TARGET_MODULE }}" \
+            --out reports/nightly_candidate.json \
+            ${{ vars.EVAL_JUDGE_MODEL != '' && format('--judge-model {0}', vars.EVAL_JUDGE_MODEL) || '' }}
+
+      - name: Compare nightly run against baseline
+        if: vars.EVAL_TARGET_MODULE != '' && hashFiles('baselines/golden.json') != ''
+        run: |
+          uv run eval-harness diff \
+            --baseline baselines/golden.json \
+            --candidate reports/nightly_candidate.json \
+            --summary-out "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload nightly report artifact
+        if: always() && hashFiles('reports/nightly_candidate.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-eval-report
+          path: reports/nightly_candidate.json

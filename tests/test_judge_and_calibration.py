@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import httpx
 import pytest
 
@@ -112,7 +114,8 @@ def test_cohens_kappa_exact_math() -> None:
 
 
 def test_calibration_runner_computes_alignment_report() -> None:
-    examples = load_calibration_set("datasets/judge_calibration.jsonl")
+    dataset = Path(__file__).resolve().parents[1] / "datasets" / "judge_calibration.jsonl"
+    examples = load_calibration_set(dataset)
     assert len(examples) == 5
 
     fake_judge = QueueJudgeClient(

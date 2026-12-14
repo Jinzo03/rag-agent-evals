@@ -250,8 +250,8 @@ class EvalRunner:
             passed=(failure_mode == "passed"),
             failure_mode=failure_mode,
             metrics=metrics,
-            latency_ms=getattr(trace, "latency_ms", None),
-            cost_usd=getattr(trace, "cost_usd", None),
+            latency_ms=trace.total_latency_ms,
+            cost_usd=trace.usage.estimated_cost_usd,
             error=trace.error,
         )
 
