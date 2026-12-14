@@ -10,9 +10,15 @@ from typing import Any
 import httpx
 
 from eval_harness.graders import (
-    OpenAICompatibleJudgeClient,
+    FallbackJudgeClient,
     load_calibration_set,
     run_judge_calibration,
+)
+from eval_harness.llm_config import (
+    GEMINI_OPENAI_BASE_URL,
+    configured_fallback_models,
+    configured_judge_model,
+    parse_model_list,
 )
 from eval_harness.regression import (
     RegressionThresholds,
@@ -58,8 +64,9 @@ def _cmd_run(args: argparse.Namespace) -> int:
 
     judge_client = None
     if args.judge_model:
-        judge_client = OpenAICompatibleJudgeClient(
+        judge_client = FallbackJudgeClient(
             model=args.judge_model,
+            fallback_models=parse_model_list(args.judge_fallback_models),
             base_url=args.judge_base_url,
         )
 
@@ -109,8 +116,9 @@ def _cmd_diff(args: argparse.Namespace) -> int:
 
 def _cmd_calibrate(args: argparse.Namespace) -> int:
     examples = load_calibration_set(args.dataset)
-    client = OpenAICompatibleJudgeClient(
+    client = FallbackJudgeClient(
         model=args.judge_model,
+        fallback_models=parse_model_list(args.judge_fallback_models),
         base_url=args.judge_base_url,
     )
     try:
@@ -152,10 +160,19 @@ def build_parser() -> argparse.ArgumentParser:
     )
     run_p.add_argument("--out", required=True, help="Output path for EvalRunReport JSON.")
     run_p.add_argument("--tag", default=None, help="Optional slice tag filter (e.g. smoke).")
-    run_p.add_argument("--judge-model", default=None, help="Enable LLM-as-judge with this model.")
+    run_p.add_argument(
+        "--judge-model",
+        default=configured_judge_model(),
+        help="Primary LLM-as-judge model (default: Gemini 4 Hydrogen).",
+    )
+    run_p.add_argument(
+        "--judge-fallback-models",
+        default=configured_fallback_models(),
+        help="Comma-separated fallback judge models; empty string disables fallbacks.",
+    )
     run_p.add_argument(
         "--judge-base-url",
-        default=os.environ.get("EVAL_JUDGE_BASE_URL", "https://api.openai.com/v1"),
+        default=os.environ.get("EVAL_JUDGE_BASE_URL", GEMINI_OPENAI_BASE_URL),
     )
     run_p.add_argument("--max-latency-ms", type=float, default=5000.0)
     run_p.add_argument("--max-cost-usd", type=float, default=0.05)
@@ -175,10 +192,15 @@ def build_parser() -> argparse.ArgumentParser:
 
     cal_p = sub.add_parser("calibrate", help="Verify LLM judge agreement against human labels.")
     cal_p.add_argument("--dataset", default="datasets/judge_calibration.jsonl")
-    cal_p.add_argument("--judge-model", required=True)
+    cal_p.add_argument("--judge-model", default=configured_judge_model())
+    cal_p.add_argument(
+        "--judge-fallback-models",
+        default=configured_fallback_models(),
+        help="Comma-separated fallback judge models; empty string disables fallbacks.",
+    )
     cal_p.add_argument(
         "--judge-base-url",
-        default=os.environ.get("EVAL_JUDGE_BASE_URL", "https://api.openai.com/v1"),
+        default=os.environ.get("EVAL_JUDGE_BASE_URL", GEMINI_OPENAI_BASE_URL),
     )
     cal_p.add_argument("--min-kappa", type=float, default=0.80)
     cal_p.set_defaults(func=_cmd_calibrate)

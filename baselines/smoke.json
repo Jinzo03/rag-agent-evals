@@ -1,0 +1,300 @@
+{
+  "run_id": "0652ecc10fbd",
+  "timestamp_utc": "2026-12-14T15:40:07.073415+00:00",
+  "dataset_path": "datasets/starter_golden.jsonl",
+  "total_cases": 3,
+  "passed_cases": 2,
+  "overall_pass_rate": 0.6667,
+  "p50_latency_ms": 42.0,
+  "p95_latency_ms": 42.0,
+  "total_cost_usd": 0.0012,
+  "metric_summaries": {
+    "context_precision@5": {
+      "count": 1,
+      "mean_score": 1.0,
+      "pass_rate": 1.0
+    },
+    "cost_budget": {
+      "count": 3,
+      "mean_score": 1.0,
+      "pass_rate": 1.0
+    },
+    "handoff_accuracy": {
+      "count": 1,
+      "mean_score": 0.0,
+      "pass_rate": 0.0
+    },
+    "latency_budget": {
+      "count": 3,
+      "mean_score": 1.0,
+      "pass_rate": 1.0
+    },
+    "mrr@5": {
+      "count": 1,
+      "mean_score": 1.0,
+      "pass_rate": 1.0
+    },
+    "ndcg@5": {
+      "count": 1,
+      "mean_score": 1.0,
+      "pass_rate": 1.0
+    },
+    "no_forbidden_tools": {
+      "count": 1,
+      "mean_score": 1.0,
+      "pass_rate": 1.0
+    },
+    "no_retry_loops": {
+      "count": 1,
+      "mean_score": 1.0,
+      "pass_rate": 1.0
+    },
+    "recall@5": {
+      "count": 1,
+      "mean_score": 1.0,
+      "pass_rate": 1.0
+    },
+    "tool_order_match": {
+      "count": 1,
+      "mean_score": 1.0,
+      "pass_rate": 1.0
+    },
+    "tool_selection_recall": {
+      "count": 1,
+      "mean_score": 1.0,
+      "pass_rate": 1.0
+    },
+    "within_max_steps": {
+      "count": 1,
+      "mean_score": 1.0,
+      "pass_rate": 1.0
+    }
+  },
+  "failure_attribution": {
+    "trajectory_failure": 1
+  },
+  "results": [
+    {
+      "case_id": "rag-001",
+      "system_type": "rag",
+      "tags": [
+        "smoke",
+        "single-hop"
+      ],
+      "passed": true,
+      "failure_mode": "passed",
+      "metrics": [
+        {
+          "name": "recall@5",
+          "plane": "retrieval",
+          "score": 1.0,
+          "passed": true,
+          "reason": null,
+          "details": {
+            "k": 5,
+            "missing_chunk_ids": [],
+            "retrieved_top_k": [
+              "policy-returns#c1"
+            ]
+          }
+        },
+        {
+          "name": "mrr@5",
+          "plane": "retrieval",
+          "score": 1.0,
+          "passed": true,
+          "reason": null,
+          "details": {
+            "k": 5
+          }
+        },
+        {
+          "name": "ndcg@5",
+          "plane": "retrieval",
+          "score": 1.0,
+          "passed": true,
+          "reason": null,
+          "details": {
+            "k": 5
+          }
+        },
+        {
+          "name": "context_precision@5",
+          "plane": "retrieval",
+          "score": 1.0,
+          "passed": true,
+          "reason": null,
+          "details": {
+            "k": 5
+          }
+        },
+        {
+          "name": "latency_budget",
+          "plane": "operational",
+          "score": 1.0,
+          "passed": true,
+          "reason": null,
+          "details": {
+            "latency_ms": 42.0,
+            "max_latency_ms": 5000.0
+          }
+        },
+        {
+          "name": "cost_budget",
+          "plane": "operational",
+          "score": 1.0,
+          "passed": true,
+          "reason": null,
+          "details": {
+            "cost_usd": 0.0004,
+            "max_cost_usd": 0.05
+          }
+        }
+      ],
+      "latency_ms": 42.0,
+      "cost_usd": 0.0004,
+      "error": null
+    },
+    {
+      "case_id": "rag-003",
+      "system_type": "rag",
+      "tags": [
+        "smoke",
+        "abstention"
+      ],
+      "passed": true,
+      "failure_mode": "passed",
+      "metrics": [
+        {
+          "name": "latency_budget",
+          "plane": "operational",
+          "score": 1.0,
+          "passed": true,
+          "reason": null,
+          "details": {
+            "latency_ms": 42.0,
+            "max_latency_ms": 5000.0
+          }
+        },
+        {
+          "name": "cost_budget",
+          "plane": "operational",
+          "score": 1.0,
+          "passed": true,
+          "reason": null,
+          "details": {
+            "cost_usd": 0.0004,
+            "max_cost_usd": 0.05
+          }
+        }
+      ],
+      "latency_ms": 42.0,
+      "cost_usd": 0.0004,
+      "error": null
+    },
+    {
+      "case_id": "agent-001",
+      "system_type": "agent",
+      "tags": [
+        "smoke",
+        "multi-agent"
+      ],
+      "passed": false,
+      "failure_mode": "trajectory_failure",
+      "metrics": [
+        {
+          "name": "tool_selection_recall",
+          "plane": "trajectory",
+          "score": 1.0,
+          "passed": true,
+          "reason": null,
+          "details": {
+            "expected": [
+              "get_order_status",
+              "send_email"
+            ],
+            "actual": [
+              "get_order_status",
+              "send_email"
+            ]
+          }
+        },
+        {
+          "name": "tool_order_match",
+          "plane": "trajectory",
+          "score": 1.0,
+          "passed": true,
+          "reason": null,
+          "details": {}
+        },
+        {
+          "name": "no_forbidden_tools",
+          "plane": "trajectory",
+          "score": 1.0,
+          "passed": true,
+          "reason": null,
+          "details": {
+            "violated_tools": []
+          }
+        },
+        {
+          "name": "handoff_accuracy",
+          "plane": "trajectory",
+          "score": 0.0,
+          "passed": false,
+          "reason": "Expected handoffs ['support_agent'], got []",
+          "details": {
+            "expected": [
+              "support_agent"
+            ],
+            "actual": []
+          }
+        },
+        {
+          "name": "within_max_steps",
+          "plane": "trajectory",
+          "score": 1.0,
+          "passed": true,
+          "reason": null,
+          "details": {
+            "step_count": 2,
+            "max_steps": 5
+          }
+        },
+        {
+          "name": "no_retry_loops",
+          "plane": "trajectory",
+          "score": 1.0,
+          "passed": true,
+          "reason": null,
+          "details": {}
+        },
+        {
+          "name": "latency_budget",
+          "plane": "operational",
+          "score": 1.0,
+          "passed": true,
+          "reason": null,
+          "details": {
+            "latency_ms": 42.0,
+            "max_latency_ms": 5000.0
+          }
+        },
+        {
+          "name": "cost_budget",
+          "plane": "operational",
+          "score": 1.0,
+          "passed": true,
+          "reason": null,
+          "details": {
+            "cost_usd": 0.0004,
+            "max_cost_usd": 0.05
+          }
+        }
+      ],
+      "latency_ms": 42.0,
+      "cost_usd": 0.0004,
+      "error": null
+    }
+  ]
+}

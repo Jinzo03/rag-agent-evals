@@ -75,8 +75,11 @@ class OpenAICompatibleJudgeClient:
     ) -> None:
         self.model = model
         self.temperature = temperature
-        resolved_key = api_key or os.environ.get("EVAL_JUDGE_API_KEY") or os.environ.get(
-            "OPENAI_API_KEY", ""
+        resolved_key = (
+            api_key
+            or os.environ.get("GEMINI_API_KEY")
+            or os.environ.get("EVAL_JUDGE_API_KEY")
+            or os.environ.get("OPENAI_API_KEY", "")
         )
         headers = {"Content-Type": "application/json"}
         if resolved_key:
@@ -120,6 +123,63 @@ class OpenAICompatibleJudgeClient:
 
     def close(self) -> None:
         self._client.close()
+
+
+class FallbackJudgeClient:
+    """Try Gemini models in order when a model is rate limited or temporarily unavailable."""
+
+    def __init__(
+        self,
+        model: str,
+        fallback_models: list[str] | None = None,
+        *,
+        api_key: str | None = None,
+        base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai",
+        temperature: float = 0.0,
+        timeout_s: float = 60.0,
+        transport: httpx.BaseTransport | None = None,
+    ) -> None:
+        models = list(dict.fromkeys([model, *(fallback_models or [])]))
+        self._clients = [
+            OpenAICompatibleJudgeClient(
+                candidate,
+                api_key=api_key,
+                base_url=base_url,
+                temperature=temperature,
+                timeout_s=timeout_s,
+                transport=transport,
+            )
+            for candidate in models
+        ]
+
+    def judge_structured(
+        self,
+        *,
+        system_prompt: str,
+        user_prompt: str,
+        response_model: type[TModel],
+    ) -> TModel:
+        failures: list[str] = []
+        for client in self._clients:
+            try:
+                return client.judge_structured(
+                    system_prompt=system_prompt,
+                    user_prompt=user_prompt,
+                    response_model=response_model,
+                )
+            except httpx.HTTPStatusError as exc:
+                status = exc.response.status_code
+                if status != 429 and status < 500:
+                    raise
+                failures.append(f"{client.model}: HTTP {status}")
+            except httpx.TransportError as exc:
+                failures.append(f"{client.model}: {type(exc).__name__}: {exc}")
+
+        raise RuntimeError("All configured judge models failed: " + "; ".join(failures))
+
+    def close(self) -> None:
+        for client in self._clients:
+            client.close()
 
 
 FAITHFULNESS_SYSTEM_PROMPT = (
