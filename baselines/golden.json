@@ -1,0 +1,227 @@
+{
+  "run_id": "7a71748d4652",
+  "timestamp_utc": "2026-12-18T13:46:19.632087+00:00",
+  "dataset_path": "datasets/my_repo_golden.jsonl",
+  "total_cases": 15,
+  "passed_cases": 0,
+  "overall_pass_rate": 0.0,
+  "p50_latency_ms": 0.0,
+  "p95_latency_ms": 22908.31,
+  "total_cost_usd": 0.0,
+  "metric_summaries": {},
+  "failure_attribution": {
+    "system_error": 15
+  },
+  "results": [
+    {
+      "case_id": "motor-001",
+      "system_type": "agent",
+      "tags": [
+        "stage3",
+        "constraints"
+      ],
+      "passed": false,
+      "failure_mode": "system_error",
+      "metrics": [],
+      "latency_ms": 37355.2,
+      "cost_usd": 0.0,
+      "error": "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 5, model: gemini-4-hydrogen, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 7.195652597s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-4-hydrogen'}, 'quotaValue': '5'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '7s'}]}}"
+    },
+    {
+      "case_id": "motor-002",
+      "system_type": "agent",
+      "tags": [
+        "stage3",
+        "classification"
+      ],
+      "passed": false,
+      "failure_mode": "system_error",
+      "metrics": [],
+      "latency_ms": 0.0,
+      "cost_usd": 0.0,
+      "error": "ReadTimeout: timed out"
+    },
+    {
+      "case_id": "motor-003",
+      "system_type": "agent",
+      "tags": [
+        "stage3",
+        "constraints"
+      ],
+      "passed": false,
+      "failure_mode": "system_error",
+      "metrics": [],
+      "latency_ms": 0.0,
+      "cost_usd": 0.0,
+      "error": "ReadTimeout: timed out"
+    },
+    {
+      "case_id": "motor-004",
+      "system_type": "agent",
+      "tags": [
+        "stage3",
+        "constraints"
+      ],
+      "passed": false,
+      "failure_mode": "system_error",
+      "metrics": [],
+      "latency_ms": 16716.79,
+      "cost_usd": 0.0,
+      "error": "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 5, model: gemini-4-hydrogen, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 27.83584613s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-4-hydrogen'}, 'quotaValue': '5'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '27s'}]}}"
+    },
+    {
+      "case_id": "motor-005",
+      "system_type": "agent",
+      "tags": [
+        "stage3",
+        "constraints"
+      ],
+      "passed": false,
+      "failure_mode": "system_error",
+      "metrics": [],
+      "latency_ms": 0.0,
+      "cost_usd": 0.0,
+      "error": "ReadTimeout: timed out"
+    },
+    {
+      "case_id": "motor-006",
+      "system_type": "agent",
+      "tags": [
+        "stage3",
+        "deployment"
+      ],
+      "passed": false,
+      "failure_mode": "system_error",
+      "metrics": [],
+      "latency_ms": 10484.72,
+      "cost_usd": 0.0,
+      "error": "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 5, model: gemini-4-hydrogen, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 54.627118687s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-4-hydrogen'}, 'quotaValue': '5'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '54s'}]}}"
+    },
+    {
+      "case_id": "motor-007",
+      "system_type": "agent",
+      "tags": [
+        "stage3",
+        "latency"
+      ],
+      "passed": false,
+      "failure_mode": "system_error",
+      "metrics": [],
+      "latency_ms": 0.0,
+      "cost_usd": 0.0,
+      "error": "ReadTimeout: timed out"
+    },
+    {
+      "case_id": "motor-008",
+      "system_type": "agent",
+      "tags": [
+        "stage3",
+        "constraints"
+      ],
+      "passed": false,
+      "failure_mode": "system_error",
+      "metrics": [],
+      "latency_ms": 0.0,
+      "cost_usd": 0.0,
+      "error": "ReadTimeout: timed out"
+    },
+    {
+      "case_id": "motor-009",
+      "system_type": "agent",
+      "tags": [
+        "stage3",
+        "sensors"
+      ],
+      "passed": false,
+      "failure_mode": "system_error",
+      "metrics": [],
+      "latency_ms": 0.0,
+      "cost_usd": 0.0,
+      "error": "ReadTimeout: timed out"
+    },
+    {
+      "case_id": "motor-010",
+      "system_type": "agent",
+      "tags": [
+        "stage3",
+        "dataset"
+      ],
+      "passed": false,
+      "failure_mode": "system_error",
+      "metrics": [],
+      "latency_ms": 8372.74,
+      "cost_usd": 0.0,
+      "error": "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 5, model: gemini-4-hydrogen, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 15.325097278s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-4-hydrogen'}, 'quotaValue': '5'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '15s'}]}}"
+    },
+    {
+      "case_id": "motor-011",
+      "system_type": "agent",
+      "tags": [
+        "stage3",
+        "classification"
+      ],
+      "passed": false,
+      "failure_mode": "system_error",
+      "metrics": [],
+      "latency_ms": 9974.69,
+      "cost_usd": 0.0,
+      "error": "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 5, model: gemini-4-hydrogen, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 3.287167989s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-4-hydrogen', 'location': 'global'}, 'quotaValue': '5'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '3s'}]}}"
+    },
+    {
+      "case_id": "motor-012",
+      "system_type": "agent",
+      "tags": [
+        "stage3",
+        "classification"
+      ],
+      "passed": false,
+      "failure_mode": "system_error",
+      "metrics": [],
+      "latency_ms": 11240.02,
+      "cost_usd": 0.0,
+      "error": "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 5, model: gemini-4-hydrogen, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 49.995830045s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-4-hydrogen', 'location': 'global'}, 'quotaValue': '5'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '49s'}]}}"
+    },
+    {
+      "case_id": "motor-013",
+      "system_type": "agent",
+      "tags": [
+        "stage3",
+        "dataset"
+      ],
+      "passed": false,
+      "failure_mode": "system_error",
+      "metrics": [],
+      "latency_ms": 0.0,
+      "cost_usd": 0.0,
+      "error": "ReadTimeout: timed out"
+    },
+    {
+      "case_id": "motor-014",
+      "system_type": "agent",
+      "tags": [
+        "stage3",
+        "deployment"
+      ],
+      "passed": false,
+      "failure_mode": "system_error",
+      "metrics": [],
+      "latency_ms": 0.0,
+      "cost_usd": 0.0,
+      "error": "ReadTimeout: timed out"
+    },
+    {
+      "case_id": "motor-015",
+      "system_type": "agent",
+      "tags": [
+        "stage3",
+        "constraints"
+      ],
+      "passed": false,
+      "failure_mode": "system_error",
+      "metrics": [],
+      "latency_ms": 0.0,
+      "cost_usd": 0.0,
+      "error": "ReadTimeout: timed out"
+    }
+  ]
+}

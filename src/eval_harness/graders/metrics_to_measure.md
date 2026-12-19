@@ -28,3 +28,14 @@ When evaluating a retrieval system (such as in RAG pipelines), the following cor
 ### 4. Latency
 * **Question:** How long retrieval takes.
 * **Description:** Critical for real-time user experiences to ensure the pipeline responds within acceptable time thresholds.
+
+
+
+
+
+| Plane | What It Evaluates | Concrete Metrics | Grader Type |
+| :--- | :--- | :--- | :--- |
+| **1. Retrieval** | Did the retriever fetch and rank the right chunks? | Recall@k, MRR@k, nDCG@k, Context Precision | Deterministic (code against chunk IDs) |
+| **2. Generation (RAG Triad)** | Is the final answer grounded, accurate, and relevant? | Faithfulness (hallucination check), Answer Relevance, Reference Correctness | Calibrated LLM-as-judge (binary or claim-level) |
+| **3. Agent Trajectory** | Did the agent take a valid, efficient path across tools and sub-agents? | Tool Selection Accuracy, Argument Schema Validity, Step Efficiency, Handoff Accuracy | Deterministic trace assertions + rubric judge |
+| **4. Operational Budgets** | Did quality improve at an unacceptable runtime or financial cost? | p50 / p95 Latency, Token Count per Query, Estimated Cost per Run | Deterministic telemetry checks |
