@@ -1,8 +1,10 @@
 name: AI Evaluation Gate
 
-on:
+"on":
+  push:
+    branches: [main, master]
   pull_request:
-    branches: [main]
+    branches: [main, master]
   schedule:
     - cron: "0 2 * * *" # Nightly at 02:00 UTC
   workflow_dispatch:
@@ -33,8 +35,13 @@ jobs:
       - name: Run smoke evaluation and baseline diff (when configured)
         if: vars.EVAL_TARGET_MODULE != '' && hashFiles('baselines/smoke.json') != ''
         env:
-          EVAL_JUDGE_API_KEY: ${{ secrets.EVAL_JUDGE_API_KEY }}
-          EVAL_JUDGE_BASE_URL: ${{ vars.EVAL_JUDGE_BASE_URL || 'https://api.openai.com/v1' }}
+          # Accept either secret name: the workflow historically used
+          # EVAL_JUDGE_API_KEY, while the README/.env.example use GEMINI_API_KEY.
+          EVAL_JUDGE_API_KEY: ${{ secrets.EVAL_JUDGE_API_KEY || secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.EVAL_JUDGE_API_KEY || secrets.GEMINI_API_KEY }}
+          # Must match the CLI default (eval_harness.llm_config.GEMINI_OPENAI_BASE_URL);
+          # the previous OpenAI default would send a Gemini key to api.openai.com.
+          EVAL_JUDGE_BASE_URL: ${{ vars.EVAL_JUDGE_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta/openai' }}
         run: |
           uv run eval-harness run \
             --dataset datasets/starter_golden.jsonl \
@@ -51,6 +58,14 @@ jobs:
     name: Tier 2 - Judge Calibration & Full Nightly Eval
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    # The secrets context cannot be referenced directly in an `if:` condition
+    # (GitHub rejects the whole workflow file with "Unrecognized named-value:
+    # 'secrets'" and no jobs are created). Promote the secret to job-level env,
+    # which `if:` is allowed to read via `env.<name>`.
+    env:
+      EVAL_JUDGE_API_KEY: ${{ secrets.EVAL_JUDGE_API_KEY || secrets.GEMINI_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.EVAL_JUDGE_API_KEY || secrets.GEMINI_API_KEY }}
+      EVAL_JUDGE_BASE_URL: ${{ vars.EVAL_JUDGE_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta/openai' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -63,10 +78,7 @@ jobs:
         run: uv sync --frozen
 
       - name: Verify LLM judge calibration (Cohen's kappa >= 0.80)
-        if: secrets.EVAL_JUDGE_API_KEY != '' && vars.EVAL_JUDGE_MODEL != ''
-        env:
-          EVAL_JUDGE_API_KEY: ${{ secrets.EVAL_JUDGE_API_KEY }}
-          EVAL_JUDGE_BASE_URL: ${{ vars.EVAL_JUDGE_BASE_URL || 'https://api.openai.com/v1' }}
+        if: env.EVAL_JUDGE_API_KEY != '' && vars.EVAL_JUDGE_MODEL != ''
         run: |
           uv run eval-harness calibrate \
             --dataset datasets/judge_calibration.jsonl \
@@ -75,9 +87,6 @@ jobs:
 
       - name: Run full golden evaluation
         if: vars.EVAL_TARGET_MODULE != ''
-        env:
-          EVAL_JUDGE_API_KEY: ${{ secrets.EVAL_JUDGE_API_KEY }}
-          EVAL_JUDGE_BASE_URL: ${{ vars.EVAL_JUDGE_BASE_URL || 'https://api.openai.com/v1' }}
         run: |
           uv run eval-harness run \
             --dataset datasets/starter_golden.jsonl \
