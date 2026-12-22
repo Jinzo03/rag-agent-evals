@@ -1,0 +1,141 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RAG &amp; Agent Evaluation Report — b708e75bcc07</title><style>
+:root {
+  color-scheme: light;
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --border: #dfe3ea;
+  --text: #1b2230;
+  --muted: #606a7c;
+  --pass-bg: #e6f6ec;
+  --pass-fg: #146c3a;
+  --fail-bg: #fdeaea;
+  --fail-fg: #a11d24;
+  --warn-bg: #fff4df;
+  --warn-fg: #8c5400;
+  --bar: #2563eb;
+  --bar-fail: #dc2626;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.45;
+  font-size: 14px;
+}
+.container { max-width: 1180px; margin: 0 auto; }
+header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 16px; flex-wrap: wrap; margin-bottom: 20px;
+}
+header h1 { margin: 0 0 4px 0; font-size: 22px; }
+.muted { color: var(--muted); font-size: 13px; }
+.kpis {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px; margin-bottom: 18px;
+}
+.kpi, .panel {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px 16px;
+}
+.panel { margin-bottom: 18px; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.panel h2 { margin: 0 0 12px 0; font-size: 16px; }
+.kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; }
+.kpi-val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+.two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.subbox { background: #fafbfc; border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+.subbox h4, .evidence h4 { margin: 10px 0 6px 0; font-size: 13px; }
+.subbox h4 { margin-top: 0; }
+.pre { white-space: pre-wrap; margin: 0; }
+table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 13px; }
+th, td {
+  border-bottom: 1px solid var(--border); padding: 7px 8px;
+  text-align: left; vertical-align: top;
+}
+th { background: #f2f4f8; font-weight: 600; font-size: 12px; }
+.num { text-align: right; white-space: nowrap; }
+.wrap { word-break: break-word; max-width: 380px; }
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+  background: #f0f2f6; padding: 1px 5px; border-radius: 4px;
+}
+.pill {
+  display: inline-block; padding: 2px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.02em;
+}
+.pill-pass { background: var(--pass-bg); color: var(--pass-fg); }
+.pill-fail { background: var(--fail-bg); color: var(--fail-fg); }
+.pill-warn { background: var(--warn-bg); color: var(--warn-fg); }
+.pill-muted { background: #eceff4; color: var(--muted); }
+.tag {
+  display: inline-block; background: #eef2ff; color: #3730a3;
+  padding: 1px 6px; border-radius: 4px; font-size: 11px; margin-right: 4px;
+}
+.bar-track { background: #e8ecf2; height: 8px; border-radius: 99px; overflow: hidden; }
+.bar-fill { background: var(--bar); height: 100%; }
+.bar-fill-fail { background: var(--bar-fail); height: 100%; }
+.callout-fail {
+  background: var(--fail-bg); color: var(--fail-fg);
+  border-radius: 8px; padding: 10px 12px; margin: 10px 0;
+}
+.callout-fail ul { margin: 6px 0 0 18px; padding: 0; }
+.missing, .err-text { color: var(--fail-fg); }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.controls button, .controls select, .controls input {
+  border: 1px solid var(--border); background: #fff; border-radius: 6px;
+  padding: 6px 10px; font-size: 13px; color: var(--text);
+}
+.controls button.active { background: var(--text); color: #fff; border-color: var(--text); }
+.controls input { flex: 1; min-width: 180px; }
+.case-card {
+  border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; background: #fff;
+}
+.case-card summary {
+  cursor: pointer; padding: 10px 12px; display: flex; flex-wrap: wrap;
+  align-items: center; gap: 8px; list-style: none;
+}
+.case-card summary::-webkit-details-marker { display: none; }
+.summary-metrics { margin-left: auto; color: var(--muted); font-size: 12px; }
+.case-body { padding: 0 12px 12px 12px; border-top: 1px solid var(--border); }
+.evidence { margin-top: 12px; }
+.hidden { display: none !important; }
+</style></head><body><div class="container"><header><div><h1>RAG &amp; Agent Evaluation Report</h1><div class="muted">Run <code>b708e75bcc07</code> · 2026-12-22T20:31:34.150728+00:00 · Dataset: <code>datasets/starter_golden.jsonl</code></div></div><span class="pill pill-fail">FAILURES FOUND</span></header><section class="kpis"><div class="kpi"><div class="kpi-label">Pass Rate</div><div class="kpi-val">66.7%</div></div><div class="kpi"><div class="kpi-label">Cases Passed</div><div class="kpi-val">2 / 3</div></div><div class="kpi"><div class="kpi-label">p50 Latency</div><div class="kpi-val">42.0 ms</div></div><div class="kpi"><div class="kpi-label">p95 Latency</div><div class="kpi-val">42.0 ms</div></div><div class="kpi"><div class="kpi-label">Total Cost</div><div class="kpi-val">$0.0012</div></div></section><div class="two-col"><section class="panel"><h2>Metric Summaries</h2><table><thead><tr><th>Metric</th><th class="num">N</th><th class="num">Mean</th><th class="num">Pass %</th><th></th></tr></thead><tbody><tr><td><code>context_precision@5</code></td><td class="num">1</td><td class="num">1.0000</td><td class="num">100.0%</td><td style="width:130px"><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div></td></tr><tr><td><code>cost_budget</code></td><td class="num">3</td><td class="num">1.0000</td><td class="num">100.0%</td><td style="width:130px"><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div></td></tr><tr><td><code>handoff_accuracy</code></td><td class="num">1</td><td class="num">0.0000</td><td class="num">0.0%</td><td style="width:130px"><div class="bar-track"><div class="bar-fill" style="width:0%"></div></div></td></tr><tr><td><code>latency_budget</code></td><td class="num">3</td><td class="num">1.0000</td><td class="num">100.0%</td><td style="width:130px"><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div></td></tr><tr><td><code>mrr@5</code></td><td class="num">1</td><td class="num">1.0000</td><td class="num">100.0%</td><td style="width:130px"><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div></td></tr><tr><td><code>ndcg@5</code></td><td class="num">1</td><td class="num">1.0000</td><td class="num">100.0%</td><td style="width:130px"><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div></td></tr><tr><td><code>no_forbidden_tools</code></td><td class="num">1</td><td class="num">1.0000</td><td class="num">100.0%</td><td style="width:130px"><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div></td></tr><tr><td><code>no_retry_loops</code></td><td class="num">1</td><td class="num">1.0000</td><td class="num">100.0%</td><td style="width:130px"><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div></td></tr><tr><td><code>recall@5</code></td><td class="num">1</td><td class="num">1.0000</td><td class="num">100.0%</td><td style="width:130px"><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div></td></tr><tr><td><code>tool_order_match</code></td><td class="num">1</td><td class="num">1.0000</td><td class="num">100.0%</td><td style="width:130px"><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div></td></tr><tr><td><code>tool_selection_recall</code></td><td class="num">1</td><td class="num">1.0000</td><td class="num">100.0%</td><td style="width:130px"><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div></td></tr><tr><td><code>within_max_steps</code></td><td class="num">1</td><td class="num">1.0000</td><td class="num">100.0%</td><td style="width:130px"><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div></td></tr></tbody></table></section><section class="panel"><h2>Failure Attribution</h2><table><thead><tr><th>Failure Mode</th><th class="num">Count</th><th></th></tr></thead><tbody><tr><td><code>trajectory_failure</code></td><td class="num">1</td><td style="width:130px"><div class="bar-track"><div class="bar-fill-fail" style="width:100%"></div></div></td></tr></tbody></table></section></div><section class="panel"><h2>Case Explorer</h2><div class="controls"><button type="button" class="active" data-filter-status="all">All</button><button type="button" data-filter-status="fail">Failed</button><button type="button" data-filter-status="pass">Passed</button><select id="mode-filter"><option value="all">All modes</option><option value="passed">passed</option><option value="trajectory_failure">trajectory_failure</option></select><input id="case-search" type="search" placeholder="Filter by case ID, tag, query"><span id="visible-count" class="muted"></span></div><details class="case-card" data-status="fail" data-mode="trajectory_failure" data-search="agent-001 agent trajectory_failure smoke multi-agent look up order #4812 and email a shipping status summary." open><summary><span class="pill pill-fail">FAIL</span><code>agent-001</code><span class="meta">agent · trajectory_failure</span><span class="tags"><span class="tag">smoke</span> <span class="tag">multi-agent</span></span><span class="summary-metrics">42.0 ms · $0.0004</span></summary><div class="case-body"><table><thead><tr><th>Metric</th><th>Plane</th><th class="num">Score</th><th>Status</th><th>Reason</th></tr></thead><tbody><tr><td><code>tool_selection_recall</code></td><td>trajectory</td><td class="num">1.0000</td><td><span class="pill pill-pass">PASS</span></td><td class="wrap"><span class="muted">—</span></td></tr><tr><td><code>tool_order_match</code></td><td>trajectory</td><td class="num">1.0000</td><td><span class="pill pill-pass">PASS</span></td><td class="wrap"><span class="muted">—</span></td></tr><tr><td><code>no_forbidden_tools</code></td><td>trajectory</td><td class="num">1.0000</td><td><span class="pill pill-pass">PASS</span></td><td class="wrap"><span class="muted">—</span></td></tr><tr><td><code>handoff_accuracy</code></td><td>trajectory</td><td class="num">0.0000</td><td><span class="pill pill-fail">FAIL</span></td><td class="wrap">Expected handoffs [&#x27;support_agent&#x27;], got []</td></tr><tr><td><code>within_max_steps</code></td><td>trajectory</td><td class="num">1.0000</td><td><span class="pill pill-pass">PASS</span></td><td class="wrap"><span class="muted">—</span></td></tr><tr><td><code>no_retry_loops</code></td><td>trajectory</td><td class="num">1.0000</td><td><span class="pill pill-pass">PASS</span></td><td class="wrap"><span class="muted">—</span></td></tr><tr><td><code>latency_budget</code></td><td>operational</td><td class="num">1.0000</td><td><span class="pill pill-pass">PASS</span></td><td class="wrap"><span class="muted">—</span></td></tr><tr><td><code>cost_budget</code></td><td>operational</td><td class="num">1.0000</td><td><span class="pill pill-pass">PASS</span></td><td class="wrap"><span class="muted">—</span></td></tr></tbody></table><div class="evidence"><p><strong>Query:</strong> Look up order #4812 and email a shipping status summary.</p><div class="two-col"><div class="subbox"><h4>Final Answer</h4><p class="pre">Order #4812 is in transit and the summary email has been sent.</p></div><div class="subbox"><h4>Reference Answer</h4><p class="pre">Order #4812 is in transit and the summary email has been sent.</p></div></div><h4>Agent Trajectory Spans</h4><p class="muted">Expected tools: <code>[&#x27;get_order_status&#x27;, &#x27;send_email&#x27;]</code> · Expected handoffs: <code>[&#x27;support_agent&#x27;]</code></p><table><thead><tr><th class="num">Step</th><th>Type</th><th>Agent</th><th>Target</th><th>Arguments</th><th>Output / Error</th><th class="num">Latency</th></tr></thead><tbody><tr><td class="num">0</td><td><code>tool_call</code></td><td>router</td><td><code>get_order_status</code></td><td class="wrap"><code>{&quot;query&quot;: &quot;Look up order #4812 and email a shipping status summary.&quot;}</code></td><td class="wrap">ok</td><td class="num">15.0 ms</td></tr><tr><td class="num">1</td><td><code>tool_call</code></td><td>router</td><td><code>send_email</code></td><td class="wrap"><code>{&quot;query&quot;: &quot;Look up order #4812 and email a shipping status summary.&quot;}</code></td><td class="wrap">ok</td><td class="num">15.0 ms</td></tr></tbody></table><p class="muted">Tokens: 120 prompt + 45 completion = 165 total</p></div></div></details><details class="case-card" data-status="pass" data-mode="passed" data-search="rag-001 rag passed smoke single-hop "><summary><span class="pill pill-pass">PASS</span><code>rag-001</code><span class="meta">rag · passed</span><span class="tags"><span class="tag">smoke</span> <span class="tag">single-hop</span></span><span class="summary-metrics">42.0 ms · $0.0004</span></summary><div class="case-body"><table><thead><tr><th>Metric</th><th>Plane</th><th class="num">Score</th><th>Status</th><th>Reason</th></tr></thead><tbody><tr><td><code>recall@5</code></td><td>retrieval</td><td class="num">1.0000</td><td><span class="pill pill-pass">PASS</span></td><td class="wrap"><span class="muted">—</span></td></tr><tr><td><code>mrr@5</code></td><td>retrieval</td><td class="num">1.0000</td><td><span class="pill pill-pass">PASS</span></td><td class="wrap"><span class="muted">—</span></td></tr><tr><td><code>ndcg@5</code></td><td>retrieval</td><td class="num">1.0000</td><td><span class="pill pill-pass">PASS</span></td><td class="wrap"><span class="muted">—</span></td></tr><tr><td><code>context_precision@5</code></td><td>retrieval</td><td class="num">1.0000</td><td><span class="pill pill-pass">PASS</span></td><td class="wrap"><span class="muted">—</span></td></tr><tr><td><code>latency_budget</code></td><td>operational</td><td class="num">1.0000</td><td><span class="pill pill-pass">PASS</span></td><td class="wrap"><span class="muted">—</span></td></tr><tr><td><code>cost_budget</code></td><td>operational</td><td class="num">1.0000</td><td><span class="pill pill-pass">PASS</span></td><td class="wrap"><span class="muted">—</span></td></tr></tbody></table><p class="muted">Trace evidence omitted for passing case. Re-run with <code>--include-passing-evidence</code> to inspect it.</p></div></details><details class="case-card" data-status="pass" data-mode="passed" data-search="rag-003 rag passed smoke abstention "><summary><span class="pill pill-pass">PASS</span><code>rag-003</code><span class="meta">rag · passed</span><span class="tags"><span class="tag">smoke</span> <span class="tag">abstention</span></span><span class="summary-metrics">42.0 ms · $0.0004</span></summary><div class="case-body"><table><thead><tr><th>Metric</th><th>Plane</th><th class="num">Score</th><th>Status</th><th>Reason</th></tr></thead><tbody><tr><td><code>latency_budget</code></td><td>operational</td><td class="num">1.0000</td><td><span class="pill pill-pass">PASS</span></td><td class="wrap"><span class="muted">—</span></td></tr><tr><td><code>cost_budget</code></td><td>operational</td><td class="num">1.0000</td><td><span class="pill pill-pass">PASS</span></td><td class="wrap"><span class="muted">—</span></td></tr></tbody></table><p class="muted">Trace evidence omitted for passing case. Re-run with <code>--include-passing-evidence</code> to inspect it.</p></div></details></section></div><script>
+(function() {
+  let activeStatus = 'all';
+  const buttons = document.querySelectorAll('[data-filter-status]');
+  const modeSel = document.getElementById('mode-filter');
+  const searchInput = document.getElementById('case-search');
+  const cards = document.querySelectorAll('.case-card');
+  const countEl = document.getElementById('visible-count');
+
+  function applyFilters() {
+    const mode = modeSel.value;
+    const term = searchInput.value.trim().toLowerCase();
+    let visible = 0;
+    cards.forEach(function(card) {
+      const okStatus = activeStatus === 'all' || card.dataset.status === activeStatus;
+      const okMode = mode === 'all' || card.dataset.mode === mode;
+      const okSearch = !term || (card.dataset.search || '').includes(term);
+      const show = okStatus && okMode && okSearch;
+      card.classList.toggle('hidden', !show);
+      if (show) visible += 1;
+    });
+    countEl.textContent = visible + ' / ' + cards.length + ' cases';
+  }
+
+  buttons.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      buttons.forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      activeStatus = btn.dataset.filterStatus;
+      applyFilters();
+    });
+  });
+  modeSel.addEventListener('change', applyFilters);
+  searchInput.addEventListener('input', applyFilters);
+  applyFilters();
+})();
+</script></body></html>
