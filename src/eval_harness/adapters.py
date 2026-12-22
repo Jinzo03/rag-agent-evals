@@ -126,8 +126,8 @@ class FastAPIAdapter:
     ) -> FastAPIAdapter:
         """Create a FastAPIAdapter directly from a full HTTP(S) endpoint URL."""
         parts = urlsplit(url)
-        if not parts.scheme or not parts.netloc:
-            raise ValueError(f"Expected full HTTP(S) URL, got: {url!r}")
+        if parts.scheme not in {"http", "https"} or not parts.netloc:
+            raise ValueError(f"Invalid target URL: expected a full HTTP(S) URL, got {url!r}")
         base_url = f"{parts.scheme}://{parts.netloc}"
         endpoint = parts.path or "/eval/run"
         if parts.query:
