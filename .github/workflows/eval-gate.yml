@@ -12,15 +12,22 @@ name: AI Evaluation Gate
 permissions:
   contents: read
 
+# Rapid successive pushes used to spawn a full run per intermediate commit.
+# Cancel superseded push/pull_request runs for the same ref so only the
+# latest commit's result matters; nightly/manual runs are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
+
 jobs:
   pr-unit-and-smoke-gate:
     name: Tier 1 - Lint, Unit Tests & PR Smoke Gate
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
 
@@ -67,10 +74,10 @@ jobs:
       GEMINI_API_KEY: ${{ secrets.EVAL_JUDGE_API_KEY || secrets.GEMINI_API_KEY }}
       EVAL_JUDGE_BASE_URL: ${{ vars.EVAL_JUDGE_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta/openai' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
 
@@ -104,7 +111,7 @@ jobs:
 
       - name: Upload nightly report artifact
         if: always() && hashFiles('reports/nightly_candidate.json') != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: nightly-eval-report
           path: reports/nightly_candidate.json
