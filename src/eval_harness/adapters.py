@@ -2,11 +2,21 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
-from typing import Any, Protocol, runtime_checkable
+from types import TracebackType
+from typing import Any, Protocol, Self, runtime_checkable
+from urllib.parse import urlsplit
 
 import httpx
 
-from eval_harness.schemas import AgentSpan, EvalCase, EvalTrace, RetrievedChunk, TokenUsage
+from eval_harness.schemas import (
+    AgentSpan,
+    EvalCase,
+    EvalTrace,
+    RetrievedChunk,
+    TokenUsage,
+)
+
+ResponseMapper = Callable[[EvalCase, dict[str, Any], float], EvalTrace]
 
 
 @runtime_checkable
@@ -57,8 +67,6 @@ class StubAdapter:
             total_latency_ms=42.0,
         )
 
-ResponseMapper = Callable[[EvalCase, dict[str, Any], float], EvalTrace]
-
 
 def default_eval_response_mapper(
     case: EvalCase,
@@ -105,6 +113,35 @@ class FastAPIAdapter:
             transport=transport,
         )
 
+    @classmethod
+    def from_url(
+        cls,
+        url: str,
+        *,
+        name: str | None = None,
+        timeout_s: float = 60.0,
+        headers: dict[str, str] | None = None,
+        response_mapper: ResponseMapper = default_eval_response_mapper,
+        transport: httpx.BaseTransport | None = None,
+    ) -> FastAPIAdapter:
+        """Create a FastAPIAdapter directly from a full HTTP(S) endpoint URL."""
+        parts = urlsplit(url)
+        if not parts.scheme or not parts.netloc:
+            raise ValueError(f"Expected full HTTP(S) URL, got: {url!r}")
+        base_url = f"{parts.scheme}://{parts.netloc}"
+        endpoint = parts.path or "/eval/run"
+        if parts.query:
+            endpoint = f"{endpoint}?{parts.query}"
+        return cls(
+            name=name or parts.netloc,
+            base_url=base_url,
+            endpoint=endpoint,
+            timeout_s=timeout_s,
+            headers=headers,
+            response_mapper=response_mapper,
+            transport=transport,
+        )
+
     def run(self, case: EvalCase) -> EvalTrace:
         start = time.perf_counter()
         try:
@@ -127,5 +164,17 @@ class FastAPIAdapter:
 
     def close(self) -> None:
         self._client.close()
-# At the bottom of src/eval_harness/adapters.py:
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
+        self.close()
+
+
 default_stub = StubAdapter()
