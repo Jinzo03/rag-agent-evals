@@ -37,7 +37,10 @@ def _render_diff_section(diff: RegressionDiff) -> str:
     reasons_html = ""
     if diff.failure_reasons:
         items = "".join(f"<li>{_esc(r)}</li>" for r in diff.failure_reasons)
-        reasons_html = f"<div class=\"callout-fail\"><strong>Gate Failures</strong><ul>{items}</ul></div>"
+        reasons_html = (
+            f"<div class=\"callout-fail\"><strong>Gate Failures</strong>"
+            f"<ul>{items}</ul></div>"
+        )
 
     badges = []
     if diff.regressed_case_ids:
@@ -63,14 +66,19 @@ def _render_diff_section(diff: RegressionDiff) -> str:
         f"<span class=\"pill {status_cls}\">{status_txt}</span>"
         "</div>"
         f"<p>Pass rate: <strong>{diff.candidate_pass_rate:.1%}</strong> "
-        f"(baseline {diff.baseline_pass_rate:.1%}, delta <code>{diff.pass_rate_delta:+.1%}</code>)</p>"
+        f"(baseline {diff.baseline_pass_rate:.1%}, delta "
+        f"<code>{diff.pass_rate_delta:+.1%}</code>)</p>"
         f"{reasons_html}{delta_table}{''.join(badges)}"
         "</section>"
     )
 
 
 def _render_evidence(ev: TraceEvidence) -> str:
-    ref_html = _esc(ev.reference_answer) if ev.reference_answer else "<span class=\"muted\">—</span>"
+    ref_html = (
+        _esc(ev.reference_answer)
+        if ev.reference_answer
+        else "<span class=\"muted\">—</span>"
+    )
     ans_html = _esc(ev.final_answer) if ev.final_answer else "<span class=\"muted\">(empty)</span>"
 
     chunks_html = ""

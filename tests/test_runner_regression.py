@@ -277,7 +277,11 @@ def test_cli_run_reuses_fastapi_adapter_and_emits_html(monkeypatch, tmp_path: Pa
                 "retrieved_chunks": [
                     {"chunk_id": "policy-returns#c1", "text": "30-day policy", "rank": 1}
                 ],
-                "usage": {"prompt_tokens": 50, "completion_tokens": 10, "estimated_cost_usd": 0.001},
+                "usage": {
+                    "prompt_tokens": 50,
+                    "completion_tokens": 10,
+                    "estimated_cost_usd": 0.001,
+                },
                 "total_latency_ms": 55.0,
             },
         )

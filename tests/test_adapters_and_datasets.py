@@ -1,3 +1,10 @@
+import httpx
+import pytest
+
+from eval_harness.adapters import FastAPIAdapter
+from eval_harness.schemas import EvalCase
+
+
 def test_fastapi_adapter_from_url_parses_path_and_query() -> None:
     def mock_handler(request: httpx.Request) -> httpx.Response:
         assert request.url.path == "/api/v1/eval/run"

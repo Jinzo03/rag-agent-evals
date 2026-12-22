@@ -190,7 +190,9 @@ def render_markdown_summary(
         for res in failing_with_evidence[:max_evidence_cases]:
             ev = res.evidence
             assert ev is not None
-            lines.append(f"<details><summary><code>{res.case_id}</code> ({res.failure_mode})</summary>")
+            lines.append(
+                f"<details><summary><code>{res.case_id}</code> ({res.failure_mode})</summary>"
+            )
             lines.append("")
             lines.append(f"- **Query:** {ev.query}")
             if res.error:
