@@ -5,11 +5,12 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Literal, Protocol, runtime_checkable
+from typing import Literal
 from uuid import uuid4
 
 from pydantic import BaseModel, Field
 
+from eval_harness.adapters import SystemAdapter
 from eval_harness.graders import (
     JudgeClient,
     MetricResult,
@@ -17,7 +18,7 @@ from eval_harness.graders import (
     grade_retrieval,
     grade_trajectory,
 )
-from eval_harness.schemas import EvalCase, EvalTrace
+from eval_harness.schemas import AgentSpan, EvalCase, EvalTrace, RetrievedChunk
 
 FailureMode = Literal[
     "passed",
@@ -30,19 +31,26 @@ FailureMode = Literal[
     "operational_budget_exceeded",
 ]
 
-
-@runtime_checkable
-class TargetAdapter(Protocol):
-    """Protocol for any system-under-test adapter exposing .run(case) -> EvalTrace."""
-
-    def run(self, case: EvalCase) -> EvalTrace: ...
+TargetFn = Callable[[EvalCase], EvalTrace] | SystemAdapter
 
 
-TargetFn = Callable[[EvalCase], EvalTrace] | TargetAdapter
+class TraceEvidence(BaseModel):
+    """Bounded trace snapshot stored on failed cases for debugging and HTML reports."""
+
+    query: str
+    final_answer: str
+    reference_answer: str | None = None
+    expected_chunk_ids: list[str] = Field(default_factory=list)
+    expected_tools: list[str] = Field(default_factory=list)
+    expected_handoffs: list[str] = Field(default_factory=list)
+    retrieved_chunks: list[RetrievedChunk] = Field(default_factory=list)
+    spans: list[AgentSpan] = Field(default_factory=list)
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
 
 
 class CaseResult(BaseModel):
-    """Graded outcome and root-cause attribution for a single EvalCase."""
+    """Graded outcome, root-cause attribution, and optional trace evidence for one case."""
 
     case_id: str
     system_type: str
@@ -50,9 +58,10 @@ class CaseResult(BaseModel):
     passed: bool
     failure_mode: FailureMode
     metrics: list[MetricResult] = Field(default_factory=list)
-    latency_ms: float | None = None
-    cost_usd: float | None = None
+    total_latency_ms: float = 0.0
+    estimated_cost_usd: float = 0.0
     error: str | None = None
+    evidence: TraceEvidence | None = None
 
 
 class MetricSummary(BaseModel):
@@ -100,6 +109,44 @@ def _percentile(values: list[float], pct: float) -> float | None:
     return round(ordered[lo] + (ordered[hi] - ordered[lo]) * frac, 2)
 
 
+def _truncate(text: str, limit: int) -> str:
+    if len(text) <= limit:
+        return text
+    return f"{text[:limit]}... [truncated]"
+
+
+def _build_evidence(
+    case: EvalCase,
+    trace: EvalTrace,
+    *,
+    max_chars: int = 600,
+) -> TraceEvidence:
+    chunks = [
+        c.model_copy(update={"text": _truncate(c.text, max_chars)})
+        for c in sorted(trace.retrieved_chunks, key=lambda item: item.rank)
+    ]
+    spans: list[AgentSpan] = []
+    for span in sorted(trace.spans, key=lambda item: item.step_index):
+        if span.output is not None:
+            raw_output = span.output if isinstance(span.output, str) else str(span.output)
+            if len(raw_output) > max_chars:
+                span = span.model_copy(update={"output": _truncate(raw_output, max_chars)})
+        spans.append(span)
+
+    return TraceEvidence(
+        query=case.query,
+        final_answer=_truncate(trace.final_answer, max_chars * 4),
+        reference_answer=case.reference_answer,
+        expected_chunk_ids=list(case.expected_chunk_ids),
+        expected_tools=list(case.expected_tools),
+        expected_handoffs=list(case.expected_handoffs),
+        retrieved_chunks=chunks,
+        spans=spans,
+        prompt_tokens=trace.usage.prompt_tokens,
+        completion_tokens=trace.usage.completion_tokens,
+    )
+
+
 def grade_operational(
     trace: EvalTrace,
     *,
@@ -108,10 +155,10 @@ def grade_operational(
 ) -> list[MetricResult]:
     """Enforce operational latency and per-query cost budgets."""
     results: list[MetricResult] = []
-    latency_ms = getattr(trace, "latency_ms", None)
-    cost_usd = getattr(trace, "cost_usd", None)
+    latency_ms = trace.total_latency_ms
+    cost_usd = trace.usage.estimated_cost_usd
 
-    if max_latency_ms is not None and latency_ms is not None:
+    if max_latency_ms is not None:
         passed = latency_ms <= max_latency_ms
         score = 1.0 if passed else round(max(0.0, max_latency_ms / latency_ms), 4)
         results.append(
@@ -121,11 +168,11 @@ def grade_operational(
                 score=score,
                 passed=passed,
                 reason=None if passed else f"{latency_ms:.1f}ms > {max_latency_ms:.1f}ms budget",
-                details={"latency_ms": latency_ms, "max_latency_ms": max_latency_ms},
+                details={"total_latency_ms": latency_ms, "max_latency_ms": max_latency_ms},
             )
         )
 
-    if max_cost_usd is not None and cost_usd is not None:
+    if max_cost_usd is not None:
         passed = cost_usd <= max_cost_usd
         score = 1.0 if passed else round(max(0.0, max_cost_usd / cost_usd), 4)
         results.append(
@@ -135,7 +182,7 @@ def grade_operational(
                 score=score,
                 passed=passed,
                 reason=None if passed else f"${cost_usd:.4f} > ${max_cost_usd:.4f} budget",
-                details={"cost_usd": cost_usd, "max_cost_usd": max_cost_usd},
+                details={"estimated_cost_usd": cost_usd, "max_cost_usd": max_cost_usd},
             )
         )
 
@@ -170,21 +217,6 @@ def classify_failure_mode(
     return "operational_budget_exceeded"
 
 
-def load_eval_cases(path: str | Path, *, tag: str | None = None) -> list[EvalCase]:
-    """Load EvalCase records from JSONL with optional tag/slice filtering."""
-    cases: list[EvalCase] = []
-    with Path(path).open("r", encoding="utf-8") as fh:
-        for line in fh:
-            stripped = line.strip()
-            if not stripped or stripped.startswith("#"):
-                continue
-            case = EvalCase.model_validate_json(stripped)
-            case_tags = list(getattr(case, "tags", []))
-            if tag is None or tag in case_tags:
-                cases.append(case)
-    return cases
-
-
 class EvalRunner:
     """Concurrent multi-plane evaluation runner for RAG and agent systems."""
 
@@ -193,21 +225,27 @@ class EvalRunner:
         target: TargetFn,
         *,
         judge_client: JudgeClient | None = None,
+        tool_schemas: dict[str, type[BaseModel]] | None = None,
         max_latency_ms: float | None = 5000.0,
         max_cost_usd: float | None = 0.05,
         min_faithfulness: float = 0.9,
         max_workers: int = 4,
+        include_passing_evidence: bool = False,
+        max_evidence_chars: int = 600,
     ) -> None:
         self._target = target
         self._judge_client = judge_client
+        self._tool_schemas = tool_schemas
         self._max_latency_ms = max_latency_ms
         self._max_cost_usd = max_cost_usd
         self._min_faithfulness = min_faithfulness
         self._max_workers = max(1, max_workers)
+        self._include_passing_evidence = include_passing_evidence
+        self._max_evidence_chars = max_evidence_chars
 
     def _invoke_target(self, case: EvalCase) -> EvalTrace:
         try:
-            if isinstance(self._target, TargetAdapter):
+            if isinstance(self._target, SystemAdapter):
                 return self._target.run(case)
             return self._target(case)
         except Exception as exc:  # noqa: BLE001
@@ -224,7 +262,7 @@ class EvalRunner:
 
         if not trace.error:
             metrics.extend(grade_retrieval(case, trace))
-            metrics.extend(grade_trajectory(case, trace))
+            metrics.extend(grade_trajectory(case, trace, tool_schemas=self._tool_schemas))
             if self._judge_client is not None:
                 metrics.extend(
                     grade_generation(
@@ -243,16 +281,24 @@ class EvalRunner:
             )
 
         failure_mode = classify_failure_mode(metrics, error=trace.error)
+        passed = failure_mode == "passed"
+        evidence = (
+            _build_evidence(case, trace, max_chars=self._max_evidence_chars)
+            if (not passed or self._include_passing_evidence)
+            else None
+        )
+
         return CaseResult(
             case_id=case.case_id,
             system_type=case.system_type,
-            tags=list(getattr(case, "tags", [])),
-            passed=(failure_mode == "passed"),
+            tags=list(case.tags),
+            passed=passed,
             failure_mode=failure_mode,
             metrics=metrics,
-            latency_ms=trace.total_latency_ms,
-            cost_usd=trace.usage.estimated_cost_usd,
+            total_latency_ms=trace.total_latency_ms,
+            estimated_cost_usd=trace.usage.estimated_cost_usd,
             error=trace.error,
+            evidence=evidence,
         )
 
     def run(self, cases: list[EvalCase], *, dataset_path: str = "") -> EvalRunReport:
@@ -266,8 +312,10 @@ class EvalRunner:
         passed_count = sum(1 for r in results if r.passed)
         overall_pass_rate = round(passed_count / total, 4) if total else 1.0
 
-        latencies = [r.latency_ms for r in results if r.latency_ms is not None]
-        total_cost = round(sum(r.cost_usd for r in results if r.cost_usd is not None), 6)
+        latencies = [
+            r.total_latency_ms for r in results if r.error is None or r.total_latency_ms > 0
+        ]
+        total_cost = round(sum(r.estimated_cost_usd for r in results), 6)
 
         by_metric: dict[str, list[MetricResult]] = defaultdict(list)
         for res in results:
