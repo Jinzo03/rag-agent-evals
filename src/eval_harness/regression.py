@@ -123,8 +123,13 @@ def compare_reports(
     )
 
 
-def render_markdown_summary(diff: RegressionDiff, candidate: EvalRunReport) -> str:
-    """Format a regression diff as Markdown for GitHub Actions step summaries or PR comments."""
+def render_markdown_summary(
+    diff: RegressionDiff,
+    candidate: EvalRunReport,
+    *,
+    max_evidence_cases: int = 3,
+) -> str:
+    """Format a regression diff as Markdown for GitHub Actions summaries or PR comments."""
     status = "PASSED" if diff.passed else "FAILED"
     lines = [
         f"## Eval Gate: {status}",
@@ -173,5 +178,38 @@ def render_markdown_summary(diff: RegressionDiff, candidate: EvalRunReport) -> s
         lines.extend(["", "### Gate Failures"])
         for reason in diff.failure_reasons:
             lines.append(f"- {reason}")
+
+    regressed_set = set(diff.regressed_case_ids)
+    failing_with_evidence = [
+        r for r in candidate.results if not r.passed and r.evidence is not None
+    ]
+    failing_with_evidence.sort(key=lambda r: (r.case_id not in regressed_set, r.case_id))
+
+    if failing_with_evidence and max_evidence_cases > 0:
+        lines.extend(["", "### Top Failing Evidence"])
+        for res in failing_with_evidence[:max_evidence_cases]:
+            ev = res.evidence
+            assert ev is not None
+            lines.append(f"<details><summary><code>{res.case_id}</code> ({res.failure_mode})</summary>")
+            lines.append("")
+            lines.append(f"- **Query:** {ev.query}")
+            if res.error:
+                lines.append(f"- **Error:** `{res.error}`")
+            failed_reasons = [
+                f"`{m.name}` ({m.score:.2f}): {m.reason}"
+                for m in res.metrics
+                if not m.passed and m.reason
+            ]
+            if failed_reasons:
+                lines.append(f"- **Failures:** {'; '.join(failed_reasons)}")
+            if ev.expected_chunk_ids or ev.retrieved_chunks:
+                got_ids = [c.chunk_id for c in ev.retrieved_chunks]
+                lines.append(f"- **Chunks:** expected `{ev.expected_chunk_ids}` / got `{got_ids}`")
+            if ev.spans:
+                tools = [s.target_name for s in ev.spans if s.span_type == "tool_call"]
+                handoffs = [s.target_name for s in ev.spans if s.span_type == "handoff"]
+                lines.append(f"- **Trajectory:** tools `{tools}`, handoffs `{handoffs}`")
+            lines.append("")
+            lines.append("</details>")
 
     return "\n".join(lines) + "\n"
